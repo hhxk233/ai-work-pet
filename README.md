@@ -138,6 +138,7 @@ v04 和 v05 第一版都让手臂绕关节转，这套原画撑不住，关节�
 | `tools/gpt/build_web.py` | 生成网页版（WebP）贴图 |
 | `tools/gpt/` 其余 | 尺寸检查、模板合成、单帧截图 |
 | `demo_duo.html` | 两人同框演示视频的录制页 |
+| `demo_quartet.html` | 四人展示视频的录制页，场次、动作、字幕的时间表都写在这一个文件里 |
 | `characters/claude/` | 花花娘：rig.js、motions.js、load.js、11 张分层贴图、28 张姿势图 |
 | `characters/gemini/` | 猫娘：rig.js、motions.js、load.js、13 张分层贴图、22 张姿势图 |
 | `tools/claude/`、`tools/gemini/` | 两人各自的切图脚本：`cut_layers.py`（分层贴图）、`cut_poses.py`（姿势图，位置和比例读模板的 `template.json`）、`make_template.py`（从待机模型导出姿势尺寸模板）、尺寸检查。原画和底图不在这个仓库里 |
@@ -187,6 +188,7 @@ v04 和 v05 第一版都让手臂绕关节转，这套原画撑不住，关节�
 
 ## 演示视频
 
+- `samples/quartet_showcase.mp4`（1 分 26 秒，1080p）：四只一起出场，每只单独露个脸，再一起开工、抱小鲸鱼、伸懒腰、睡觉。画面由 `demo_quartet.html` 逐帧导出：`tools/capture_quartet.py` 拍帧，`tools/make_sfx_quartet.py` 合成音效，`tools/encode_quartet.sh` 按场编码再拼接。
 - `samples/gpt_duo_demo.mp4`（1 分 55 秒）：白龙娘的全部动作，大肥鱼在旁边一起吃饭、开工、伸懒腰、睡觉。画面由 `demo_duo.html` 逐帧导出。
 - `samples/deepseek_v05_demo.mp4`（1 分 53 秒）：大肥鱼的全部动作，由 `demo.html` 导出。
 

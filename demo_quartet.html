@@ -1,0 +1,149 @@
+<!doctype html><meta charset="utf-8"><title>四个 AI 娘桌宠 demo capture</title>
+<!-- Capture page for the four-pet showcase video (tools/capture_quartet.py). 1280x720 CSS px, filmed at 1.5x = 1920x1080,
+     stepped frame by frame. The whole timeline (scenes, actions, captions) lives in this file. -->
+<style>
+html,body{margin:0;background:#eef3fa;font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;--ink:#22304f;--sub:#5c6690;--dim:#8a90b8;color:var(--ink)}
+.bg{position:absolute;inset:0}
+.bg i{position:absolute;left:0;right:0;top:596px;bottom:0}
+#bg_day{background:linear-gradient(#f8f7ff,#e9edf9)} #bg_day i{background:linear-gradient(#e2e6f6,#d5dbf0)}
+#bg_c{background:linear-gradient(#fff8ef,#fde9d8)} #bg_c i{background:linear-gradient(#f8dcc6,#f1cdb3)}
+#bg_m{background:linear-gradient(#f5f4ff,#e3e4fb)} #bg_m i{background:linear-gradient(#d6d8f6,#c6caf0)}
+#bg_d{background:linear-gradient(#f3f8ff,#dfeafc)} #bg_d i{background:linear-gradient(#d2e0f8,#c0d3f3)}
+#bg_g{background:linear-gradient(#f4fbf8,#e0f3ec)} #bg_g i{background:linear-gradient(#d0eadf,#bfe0d3)}
+#bg_night{background:linear-gradient(#171d3d,#2a3463)} #bg_night i{background:linear-gradient(#232b55,#1b2247)}
+#bg_night b{position:absolute;border-radius:50%;background:#fff}
+#moon{position:absolute;left:1088px;top:70px;width:64px;height:64px;border-radius:50%;background:#fff3c4;box-shadow:0 0 40px 8px rgba(255,243,196,.35)}
+#moon:after{content:"";position:absolute;left:-14px;top:-8px;width:58px;height:58px;border-radius:50%;background:#1a2144}
+.sh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(40,40,100,.28),rgba(40,40,100,0))}
+canvas{position:absolute}
+#brand{position:absolute;left:72px;top:46px;font-size:19px;letter-spacing:.08em;color:var(--dim)}
+.top{position:absolute;left:140px;right:140px;top:54px;text-align:center}
+#title h1{margin:0;font-size:92px;line-height:1.1;font-weight:900;letter-spacing:.02em}
+#title h1 em{font-style:normal;color:#d97757}
+#title p{margin:14px 0 0;font-size:27px;color:var(--sub);font-weight:500}
+#cap{top:58px} #cap h2{margin:0;font-size:58px;line-height:1.15;font-weight:800}
+#cap p{margin:12px 0 0;font-size:25px;color:var(--sub)}
+#end{top:54px} #end h1{margin:0;font-size:54px;line-height:1.2;font-weight:800}
+#end p{margin:12px 0 0;font-size:24px;color:var(--sub)}
+#end .u{margin-top:12px;font-size:25px;font-weight:700;letter-spacing:.02em}
+#solo{position:absolute;left:92px;top:168px;width:520px}
+#solo .k{font-size:21px;letter-spacing:.22em;color:var(--dim);font-weight:700}
+#solo h1{margin:10px 0 0;font-size:104px;line-height:1.08;font-weight:900;white-space:nowrap}
+#solo .who{display:inline-block;margin-top:18px;padding:5px 20px 7px;border-radius:999px;color:#fff;font-size:27px;font-weight:700;letter-spacing:.03em}
+#solo p{margin:22px 0 0;font-size:26px;line-height:1.6;color:var(--sub)}
+#solo .acts{margin-top:28px;display:flex;gap:12px}
+#solo .acts span{padding:7px 18px 9px;border-radius:14px;font-size:23px;font-weight:700;border:2px solid transparent;background:rgba(255,255,255,.62);color:var(--dim)}
+.tag{position:absolute;top:640px;transform:translate(-50%,-50%);color:#22304f;padding:4px 16px 6px;border-radius:999px;background:rgba(255,255,255,.82);font-size:18px;font-weight:700;white-space:nowrap;box-shadow:0 1px 5px rgba(40,50,110,.12)}
+.tag small{font-size:16px;font-weight:500;opacity:.85}
+</style>
+<div id="stage">
+<div class="bg" id="bg_day"><i></i></div><div class="bg" id="bg_c"><i></i></div><div class="bg" id="bg_m"><i></i></div><div class="bg" id="bg_d"><i></i></div><div class="bg" id="bg_g"><i></i></div>
+<div class="bg" id="bg_night"><i></i><div id="moon"></div></div>
+<div class="sh" id="shG"></div><div class="sh" id="shD"></div><div class="sh" id="shC"></div><div class="sh" id="shM"></div>
+<canvas id="cG"></canvas><canvas id="cD"></canvas><canvas id="cC"></canvas><canvas id="cM"></canvas>
+<div class="tag" id="tagG"></div><div class="tag" id="tagD"></div><div class="tag" id="tagC"></div><div class="tag" id="tagM"></div>
+<div id="brand">我与AI们 · AI 桌宠</div>
+<div class="top" id="title"><h1><em>4</em> 个 AI 娘桌宠</h1><p>DeepSeek、GPT、Claude、Gemini，都搬进了网页</p></div>
+<div class="top" id="cap"><h2></h2><p></p></div>
+<div id="solo"><div class="k"></div><h1></h1><div class="who"></div><p></p><div class="acts"></div></div>
+<div class="top" id="end"><h1>四只都住在网站上</h1><p>点「换桌宠」挑一只，陪你看漫画</p><div class="u">ai-comic-hhxk233.pages.dev　·　github.com/hhxk233/ai-work-pet</div></div>
+</div>
+<script src="engine/pet-engine.js"></script><script src="engine/director.js"></script>
+<script src="characters/deepseek/rig.js"></script><script src="characters/deepseek/motions.js"></script><script src="characters/deepseek/load.js"></script>
+<script src="characters/gpt/rig.js"></script><script src="characters/gpt/motions.js"></script><script src="characters/gpt/load.js"></script>
+<script src="characters/claude/rig.js"></script><script src="characters/claude/motions.js"></script><script src="characters/claude/load.js"></script>
+<script src="characters/gemini/rig.js"></script><script src="characters/gemini/motions.js"></script><script src="characters/gemini/load.js"></script>
+<script>
+(async()=>{ const $=id=>document.getElementById(id), DPR=window.devicePixelRatio||1;
+  const INFO={ g:{ id:'G', view:50, name:'白龙娘', who:'GPT', col:'#12957b', shw:1.25, load:'loadGPT' },
+               d:{ id:'D', view:60, name:'大肥鱼', who:'DeepSeek', col:'#4d6bfe', shw:1, load:'loadDeepSeek' },
+               c:{ id:'C', view:50, name:'花花娘', who:'Claude', col:'#d2673f', shw:1.1, load:'loadClaude' },
+               m:{ id:'M', view:50, name:'猫娘', who:'Gemini', col:'#6a62e6', shw:1, load:'loadGemini' } };
+  const LAY={ row:{ S:0.45, sole:622, x:{ g:230, d:508, c:786, m:1060 } },            // standing side by side
+             night:{ S:0.38, sole:628, x:{ g:229, d:470, c:749, m:1037 } },         // lying down takes more room: a little smaller, spaced by each sleeper's width
+             solo:{ S:2/3, sole:648, x:{ g:912, d:912, c:912, m:912 } } };
+  // ---- timeline -------------------------------------------------------------------------------------------------
+  const SCN=[
+    { id:'open', t:0, theme:'day', lay:'row' },
+    { id:'c', t:5.0, theme:'c', lay:'solo', solo:'c', k:'新来的', p:'文文静静，看书、喝茶，<br>顺手把小机器修好', acts:[['看书',5.1],['喝茶',9.6],['修小机器',13.9]] },
+    { id:'m', t:18.4, theme:'m', lay:'solo', solo:'m', k:'新来的', p:'耳朵和尾巴都会动，<br>看到星星就想扑', acts:[['扑星星',18.5],['洗脸',23.0],['喝牛奶',27.3]] },
+    { id:'d', t:31.8, theme:'d', lay:'solo', solo:'d', k:'老住户', p:'最早住进来的一位，<br>最爱白米饭', acts:[['吃白米饭',31.9],['想一想',36.6]] },
+    { id:'g', t:41.0, theme:'g', lay:'solo', solo:'g', k:'老住户', p:'有翅膀也有尾巴，<br>小饼干要鼓着腮慢慢嚼', acts:[['吃小饼干',41.1],['抱白龙抱枕',46.2]] },
+    { id:'work', lay:'row', t:50.2, theme:'day' },
+    { id:'whale', lay:'row', t:59.0, theme:'day' },
+    { id:'stretch', lay:'row', t:66.0, theme:'day' },
+    { id:'night', lay:'night', t:74.6, theme:'night', hold:8.6 },
+  ], END=86.0;
+  // [time, pet, clip, start the clip this far in]
+  const EV=[[0.5,'g','wave'],[0.65,'d','wave'],[0.8,'c','wave'],[0.95,'m','wave'],
+    [5.1,'c','book'],[9.6,'c','tea'],[13.9,'c','fix',1.4],
+    [18.5,'m','star'],[23.0,'m','wash'],[27.3,'m','milk'],
+    [31.9,'d','rice'],[36.6,'d','think'],
+    [41.1,'g','cookie',1.0],[46.2,'g','pillow',1.2],
+    [50.4,'d','laptop'],[50.55,'g','laptop'],[50.7,'c','laptop'],[50.85,'m','screen'],
+    [59.1,'d','whale'],[59.4,'c','whale'],[60.0,'m','think'],[60.6,'g','pout'],
+    [66.2,'g','stretch'],[66.2,'m','stretch',1.2],[66.35,'d','stretch'],[66.5,'c','stretch'],
+    [71.6,'g','jump'],[71.85,'d','jump'],[72.1,'c','jump'],[72.35,'m','jump'],
+    [74.8,'g','sleep'],[74.95,'d','rest'],[75.1,'c','sleep'],[75.25,'m','nap']].sort((a,b)=>a[0]-b[0]);
+  // captions over the group scenes: [start, end, title, line]
+  const CAPS=[[50.5,58.8,'一起开工','坐下，掀开电脑，各忙各的'],
+    [59.3,65.8,'同款小鲸鱼','大肥鱼和花花娘抱着一样的，白龙娘：哼'],
+    [66.3,71.2,'伸个懒腰','坐久了，一起活动一下'],
+    [71.5,74.4,'点一下，会跳','拖一拖换位置，右键选动作'],
+    [74.9,79.3,'晚安','困了就地睡，各有各的睡法']];
+  const TITLE=[-1,4.7], ENDC=[79.7,END+2];
+  window.TIMELINE={ SCN, EV, CAPS, END };
+  // ---- setup ----------------------------------------------------------------------------------------------------
+  const pets={};
+  for(const k of ['g','d','c','m']){ const I=INFO[k], c=$('c'+I.id); c.width=900; c.height=990; const L=await window[I.load](c);
+    pets[k]={ ...L, I, c, sh:$('sh'+I.id), tag:$('tag'+I.id), ax:0, S:LAY.row.S, sole:LAY.row.sole, a:0 };
+    pets[k].tag.innerHTML=`<span style="color:${I.col}">${I.name}</span> <small>· ${I.who}</small>`; }
+  const stars=[[90,70,3],[212,150,2],[330,52,2],[468,128,3],[590,60,2],[742,150,2],[880,84,3],[1010,170,2],[1190,200,2],[150,250,2],[1230,96,2],[660,214,2]];
+  for(const s of stars){ const b=document.createElement('b'); b.style.cssText=`left:${s[0]}px;top:${s[1]}px;width:${s[2]}px;height:${s[2]}px;opacity:.8`; $('bg_night').append(b); }
+  const cl=u=>Math.max(0,Math.min(1,u)), ez=u=>u*u*(3-2*u), win=(a,b,t,f)=>cl((t-a)/f)*cl((b-t)/f);
+  const vis=(s,k)=>!!s&&(!s.solo||s.solo===k), same=(a,b,k)=>!!a&&!!b&&!a.solo&&a.lay===b.lay;
+  const tEnd=i=>i+1<SCN.length?SCN[i+1].t:END+5;
+  let T=0, si=-1, ei=0;
+  const layout=(p,k,s)=>{ const Lq=LAY[s.lay]; p.S=Lq.S; p.sole=Lq.sole; p.ax=Lq.x[k];
+    const w=900*p.S, h=990*p.S; p.c.style.width=w+'px'; p.c.style.height=h+'px'; p.c.width=Math.round(w*DPR); p.c.height=Math.round(h*DPR); };
+  const reset=d=>{ d.clip=null; d.clipName=null; d.prev=null; d.pose={ cur:'rig', prev:null, u:1 }; d.pop=-1; d.walkTarget=0; d.walkW=0; d.settle=-1; };
+  const enter=i=>{ const s=SCN[i], prev=SCN[i-1];
+    for(const k in pets){ const p=pets[k]; if(same(prev,s,k)) continue; reset(p.director); if(vis(s,k)) layout(p,k,s); }
+    if(s.solo){ const I=INFO[s.solo], el=$('solo'); el.querySelector('.k').textContent=s.k; const h=el.querySelector('h1'); h.textContent=I.name; h.style.color=I.col;
+      const w=el.querySelector('.who'); w.textContent=I.who; w.style.background=I.col; el.querySelector('p').innerHTML=s.p;
+      el.querySelector('.acts').innerHTML=s.acts.map(a=>`<span>${a[0]}</span>`).join(''); } };
+  const mix=(a,b,u)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*u)).join(',')+')';
+  function frame(draw){
+    const s=SCN[si], t0=s.t, t1=tEnd(si), prev=SCN[si-1], next=SCN[si+1];
+    for(const k in pets){ const p=pets[k]; let a=0;
+      if(vis(s,k)){ const fi=si===0||same(prev,s,k)?1:cl((T-t0)/0.3), fo=!next||same(s,next,k)?1:cl((t1-T)/0.3); a=ez(Math.min(fi,fo)); }
+      p.a=a; const S=p.S, k2=1-p.pet.P.jump/90, cx=p.ax, sw=287*S*k2*p.I.shw, shh=44*S;
+      p.c.style.opacity=a; p.c.style.left=(cx-(500-p.I.view)*S)+'px'; p.c.style.top=(p.sole-945*S+(1-a)*12)+'px';
+      p.sh.style.width=sw+'px'; p.sh.style.height=shh+'px'; p.sh.style.left=(cx-sw/2)+'px'; p.sh.style.top=(p.sole-shh/2)+'px'; p.sh.style.opacity=a*k2;
+      p.tag.style.left=cx+'px'; p.tag.style.top=(p.sole+22)+'px'; p.tag.style.opacity=s.solo?0:a;
+      if(draw&&a>0.004) p.pet.draw(); }
+    // backgrounds: each scene's theme fades across the boundary
+    const wt={}; SCN.forEach((q,i)=>{ const w=cl((T-(q.t-0.3))/0.6)*cl((tEnd(i)+0.3-T)/0.6); wt[q.theme]=Math.max(wt[q.theme]||0,i===0&&T<1?1:w); });
+    for(const th of ['c','m','d','g','night']) $('bg_'+th).style.opacity=ez(wt[th]||0);
+    const n=ez(wt.night||0), st=$('stage').style; st.setProperty('--ink',mix([34,48,79],[244,246,255],n)); st.setProperty('--sub',mix([92,102,144],[200,206,240],n)); st.setProperty('--dim',mix([138,144,184],[170,178,225],n));
+    // text
+    const ta=T<1?1:ez(win(TITLE[0],TITLE[1],T,0.4)); $('title').style.opacity=ta; $('title').style.transform=`translateY(${(1-ta)*-10}px)`;
+    let ca=0, cur=null; for(const c of CAPS){ const v=win(c[0],c[1],T,0.3); if(v>0){ ca=ez(v); cur=c; } }
+    const cp=$('cap'); cp.style.opacity=ca; cp.style.transform=`translateY(${(1-ca)*-10}px)`; if(cur){ cp.querySelector('h2').textContent=cur[2]; cp.querySelector('p').textContent=cur[3]; }
+    const so=$('solo'), sa=s.solo?ez(win(t0+0.05,t1-0.05,T,0.3)):0; so.style.opacity=sa; so.style.transform=`translateX(${(1-sa)*-16}px)`;
+    if(s.solo){ const I=INFO[s.solo], sp=so.querySelectorAll('.acts span'); let on=-1; s.acts.forEach((a,i)=>{ if(T>=a[1]) on=i; });
+      sp.forEach((e,i)=>{ const h=i===on; e.style.background=h?I.col:'rgba(255,255,255,.62)'; e.style.color=h?'#fff':''; e.style.transform=h?'scale(1.06)':''; }); }
+    const ea=ez(win(ENDC[0],ENDC[1],T,0.5)); $('end').style.opacity=ea; $('end').style.transform=`translateY(${(1-ea)*-10}px)`;
+    $('brand').style.opacity=0.9;
+  }
+  window.cap={ pets, get T(){ return T; },
+    step(dt,draw){ T+=dt; while(si+1<SCN.length&&SCN[si+1].t<=T+1e-6){ si++; enter(si); }
+      while(ei<EV.length&&EV[ei][0]<=T+1e-6){ const e=EV[ei++], d=pets[e[1]].director; d.play(e[2]); if(e[3]) d.clipT=e[3]; }
+      const hold=SCN[si].hold;
+      for(const k in pets){ const p=pets[k], d=p.director; if(hold&&d.clip&&d.clipT>hold) d.clipT=hold; d.update(p.pet,dt); p.pet.update(dt); }
+      frame(draw!==false); } };
+  si=0; enter(0);
+  for(let i=0;i<45;i++) for(const k in pets){ const p=pets[k]; p.director.update(p.pet,1/30); p.pet.update(1/30); }
+  frame(true); window.ready=true; })().catch(e=>{ window.err=String(e.stack||e); document.title='ERR '+e.message; });
+</script>
