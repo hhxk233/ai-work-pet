@@ -1,4 +1,4 @@
-/* AI 桌宠 site companion: 大肥鱼 (DeepSeek) and 白龙娘 (GPT), switchable. Drop-in replacement for the earlier
+/* AI 桌宠 site companion: 大肥鱼 (DeepSeek), 白龙娘 (GPT), 花花娘 (Claude) and 猫娘 (Gemini), switchable. Drop-in replacement for the earlier
  * widget: the site keeps loading `pet/widget.js`.
  * Self-contained: builds its own shadow tree, loads the engine and the chosen character relative to this file.
  * Behaviour chosen for a reading site:
@@ -16,6 +16,10 @@
       acts: [['rice', '吃白米饭'], ['laptop', '电脑开工'], ['typing', '敲键盘'], ['think', '想一想'], ['wave', '挥手'], ['stretch', '伸懒腰'], ['whale', '抱鲸鱼'], ['rest', '休息'], ['jump', '跳一下']] },
     gpt: { name: '白龙娘', dir: 'characters/gpt/', ext: 'GPT_EXT', loader: 'loadGPT', view: 50,
       acts: [['cookie', '吃小饼干'], ['laptop', '笔记本'], ['mug', '喝一口'], ['think', '想一想'], ['wave', '挥手'], ['pout', '吃醋'], ['pillow', '白龙抱枕'], ['stretch', '伸懒腰'], ['sleep', '晚安'], ['jump', '跳一下']] },
+    claude: { name: '花花娘', dir: 'characters/claude/', ext: 'CLAUDE_EXT', loader: 'loadClaude', view: 50,
+      acts: [['book', '看书'], ['tea', '喝茶'], ['laptop', '敲代码'], ['fix', '修小机器'], ['think', '想一想'], ['wave', '挥手'], ['stretch', '伸懒腰'], ['smug', '偷偷得意'], ['sigh', '叹气'], ['whale', '抱小鲸鱼'], ['sleep', '趴书睡'], ['jump', '跳一下']] },
+    gemini: { name: '猫娘', dir: 'characters/gemini/', ext: 'GEMINI_EXT', loader: 'loadGemini', view: 50,
+      acts: [['notes', '记笔记'], ['screen', '盯屏幕'], ['milk', '喝牛奶'], ['wash', '洗脸'], ['star', '扑星星'], ['stretch', '伸懒腰'], ['wave', '招手'], ['think', '想一想'], ['shy', '害羞'], ['nap', '打盹'], ['jump', '跳一下']] },
   };
   const K_HIDE = 'deepseek-pet-hidden', K_OPEN = 'deepseek-pet-open', K_PET = 'ai-pet-choice';   // the first two keep the old widget's choices
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
