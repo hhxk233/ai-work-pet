@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 桌宠 · 大肥鱼和白龙娘</title>
+<title>AI 桌宠 · 大肥鱼、白龙娘、花花娘和猫娘</title>
 <style>
   :root { color-scheme: light; --ink:#22304f; --soft:#6d7fa3; --line:#d5e0f0; }
   html,body { margin:0; height:100%; font:15px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif; color:var(--ink); background:linear-gradient(#f5f8fe,#e8edf9); overflow:hidden; }
@@ -22,7 +22,8 @@
   #menu { position:fixed; display:none; flex-direction:column; min-width:132px; padding:6px; background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 30px rgba(40,60,110,.16); z-index:5; }
   #menu button { text-align:left; border-radius:9px; }
   #wait { position:fixed; left:50%; top:45%; transform:translate(-50%,-50%); color:var(--soft); font-size:14px; }
-  @media (max-width:520px){ header p{display:none} nav{max-width:94vw; overflow-x:auto} #pets .who{display:none} #pets button{padding:6px 11px} }
+  @media (max-width:520px){ header p{display:none} nav{max-width:94vw; overflow-x:auto} #pets .who{display:none} #pets button{padding:6px 11px}
+    header{left:12px; right:12px; top:12px; flex-direction:column-reverse; align-items:flex-start; gap:8px} header a{margin:0 8px 0 0} }   /* four pets: the links go above the title so nothing is pushed off a phone screen */
 </style>
 </head>
 <body>
@@ -40,6 +41,10 @@ const PETS = {
     acts: [['rice', '吃白米饭'], ['laptop', '电脑开工'], ['typing', '敲键盘'], ['think', '思考'], ['wave', '挥手'], ['stretch', '伸懒腰'], ['whale', '抱鲸鱼'], ['rest', '休息'], ['jump', '跳']] },
   gpt: { name: '白龙娘', who: 'GPT', dir: 'characters/gpt/', ext: 'GPT_EXT', loader: 'loadGPT', view: 50,
     acts: [['cookie', '吃小饼干'], ['laptop', '笔记本'], ['mug', '喝一口'], ['think', '想一想'], ['wave', '挥手'], ['pout', '吃醋'], ['pillow', '白龙抱枕'], ['stretch', '伸懒腰'], ['sleep', '晚安'], ['jump', '跳']] },
+  claude: { name: '花花娘', who: 'Claude', dir: 'characters/claude/', ext: 'CLAUDE_EXT', loader: 'loadClaude', view: 50,
+    acts: [['book', '看书'], ['tea', '喝茶'], ['laptop', '敲代码'], ['fix', '修小机器'], ['think', '想一想'], ['wave', '挥手'], ['stretch', '伸懒腰'], ['smug', '偷偷得意'], ['sigh', '叹气'], ['whale', '抱小鲸鱼'], ['sleep', '趴书睡'], ['jump', '跳']] },
+  gemini: { name: '猫娘', who: 'Gemini', dir: 'characters/gemini/', ext: 'GEMINI_EXT', loader: 'loadGemini', view: 50,
+    acts: [['notes', '记笔记'], ['screen', '盯屏幕'], ['milk', '喝牛奶'], ['wash', '洗脸'], ['star', '扑星星'], ['stretch', '伸懒腰'], ['wave', '招手'], ['think', '想一想'], ['shy', '害羞'], ['nap', '打盹'], ['jump', '跳']] },
 };
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
