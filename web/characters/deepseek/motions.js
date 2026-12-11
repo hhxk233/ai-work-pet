@@ -58,13 +58,13 @@
         };
       },
     },
-    // 伸懒腰：手抬一半 → 举过头顶伸直，眯成一条缝打哈欠，眼角挤出一点泪 → 放下
+    // 伸懒腰：小拳头举到耳边（Q 版短手，user 2026-12-11：举过头顶的手太长），眯成一条缝打哈欠，伸一伸，眼角挤出一点泪 → 放下
     stretch: {
-      dur: 4.8, poses: [],
+      dur: 4.6, poses: [],
       fn(t) {
-        const up = win(0.85, 2.9, t, 0.3);
+        const up = win(0.5, 3.1, t, 0.3);
         return {
-          aStretch_mid: on(t, [0.3, 0.85], [2.9, 3.4]), aStretch_up: on(t, [0.85, 2.9]), squash: pop([0.3, 0.85, 2.9, 3.4], t) - 0.04 * up,
+          aStretch_mid: on(t, [0.3, 3.3]), squash: pop([0.3, 3.3], t) - 0.045 * up - 0.02 * up * Math.sin((t - 0.5) * TAU * 0.8),
           eFlat: up > 0.5 ? 1 : 0, mO: up > 0.5 ? 1 : 0, tears: on(t, [3.0, 4.4]) * 0.8, headY: -0.15 * up, headZ: 2.5 * up * Math.sin(t * 1.9),
           bodyZ: 1.5 * up * Math.sin(t * 1.9 + 0.5), tail: up * 12 * Math.sin(t * 2.4), bob: 4.5 * dips([0.3, 3.4], t),
         };
@@ -208,8 +208,9 @@
     },
   };
 
+  // heart (比心) is held out of the menu until a chest-level heart sheet replaces the over-head one (arms too long)
   // the website's action menu and the idle shuffle (names as shown to visitors)
   const ACTS = [['rice', '吃白米饭'], ['phone', '看盘'], ['tea', '喝奶茶'], ['laptop', '电脑开工'], ['typing', '敲键盘'], ['think', '思考'], ['wave', '挥手'],
-    ['stretch', '伸懒腰'], ['yawn', '打哈欠'], ['whale', '抱鲸鱼'], ['shy', '害羞'], ['peace', '比耶'], ['heart', '比心'], ['pat', '吃饱了'], ['salute', '敬礼'], ['rest', '休息'], ['jump', '跳']];
+    ['stretch', '伸懒腰'], ['yawn', '打哈欠'], ['whale', '抱鲸鱼'], ['shy', '害羞'], ['peace', '比耶'], ['pat', '吃饱了'], ['salute', '敬礼'], ['rest', '休息'], ['jump', '跳']];
   g.DeepSeekNB3Motions = { CLIPS, ACTS, idle: M.idle, walk: M.walk };
 })(typeof window !== 'undefined' ? window : globalThis);

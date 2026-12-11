@@ -14,7 +14,7 @@
   const PETS = {
     deepseek: { name: '大肥鱼', dir: 'characters/deepseek/', ext: 'DEEPSEEK_EXT', loader: 'loadDeepSeek', view: 60,
       files: ['motions_base.js', 'motions.js', 'rig.js', 'face.js', 'load.js'],   // Nano Banana 3 build (2026-12-11)
-      acts: [['rice', '吃白米饭'], ['phone', '看盘'], ['tea', '喝奶茶'], ['laptop', '电脑开工'], ['think', '想一想'], ['wave', '挥手'], ['stretch', '伸懒腰'], ['yawn', '打哈欠'], ['whale', '抱鲸鱼'], ['shy', '害羞'], ['peace', '比耶'], ['heart', '比心'], ['pat', '吃饱了'], ['rest', '休息'], ['jump', '跳一下']] },
+      acts: [['rice', '吃白米饭'], ['phone', '看盘'], ['tea', '喝奶茶'], ['laptop', '电脑开工'], ['think', '想一想'], ['wave', '挥手'], ['stretch', '伸懒腰'], ['yawn', '打哈欠'], ['whale', '抱鲸鱼'], ['shy', '害羞'], ['peace', '比耶'], ['pat', '吃饱了'], ['rest', '休息'], ['jump', '跳一下']] },
     gpt: { name: '白龙娘', dir: 'characters/gpt/', ext: 'GPT_EXT', loader: 'loadGPT', view: 50,
       acts: [['cookie', '吃小饼干'], ['laptop', '笔记本'], ['mug', '喝一口'], ['think', '想一想'], ['wave', '挥手'], ['pout', '吃醋'], ['pillow', '白龙抱枕'], ['stretch', '伸懒腰'], ['sleep', '晚安'], ['jump', '跳一下']] },
     claude: { name: '花花娘', dir: 'characters/claude/', ext: 'CLAUDE_EXT', loader: 'loadClaude', view: 50,

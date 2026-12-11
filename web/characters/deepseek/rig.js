@@ -245,9 +245,10 @@
         for (const sd of 'lr') { Ly['brow_' + sd].alpha = bs ? 0 : 1; Ly['brow_angry_' + sd].alpha = bs === 'Angry' ? 1 : 0; Ly['brow_worried_' + sd].alpha = bs === 'Worried' ? 1 : 0; }
         const ms = winner(P, 'm', ['Grin', 'Cat', 'Blep', 'Wail', 'Chew', 'A', 'I', 'U', 'E', 'O']), mk = ms ? 0 : 1;
         for (const n of MOUTH_SLOTS) Ly['mouth_' + n].alpha = ms && ms.toLowerCase() === n ? 1 : 0;
-        const ex = clamp(Math.max(P.pout, P.surprise), 0, 1);
-        Ly.mouth_open.alpha = mk * sstep(0.05, 0.35, P.mouth) * (1 - ex); Ly.mouth_closed.alpha = mk * (1 - sstep(0.15, 0.4, P.mouth)) * (1 - ex);
-        Ly.mouth_pout.alpha = mk * clamp(P.pout, 0, 1) * (P.pout >= P.surprise ? 1 : 0); Ly.mouth_surprised.alpha = mk * clamp(P.surprise, 0, 1) * (P.surprise > P.pout ? 1 : 0);
+        // one mouth drawing at a time, switched (never two mouths dissolving into each other: user 2026-12-11, the closed
+        // mouth stayed visible under the pout while thinking)
+        const om = Math.max(P.pout, P.surprise) > 0.5 ? (P.pout >= P.surprise ? 'pout' : 'surprised') : P.mouth > 0.25 ? 'open' : 'closed';
+        for (const n of ['open', 'closed', 'pout', 'surprised']) Ly['mouth_' + n].alpha = mk * (om === n ? 1 : 0);
         Ly.blush_strong.alpha = clamp(P.blush, 0, 1); Ly.fx_sweat.alpha = clamp(P.sweat, 0, 1);
         const arm = winner(P, 'a', ARMS.slice(1).map(n => n[0].toUpperCase() + n.slice(1))) ;
         for (const n of ARMS) Ly['arms_' + n].alpha = (arm ? arm.toLowerCase() === n : n === 'idle') ? 1 : 0;
