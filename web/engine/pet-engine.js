@@ -35,8 +35,8 @@
 
   const VS = `attribute vec2 aPos; attribute vec2 aUV; uniform vec4 uView; varying vec2 vUV;
     void main(){ vUV=aUV; vec2 p=(aPos-uView.xy)/uView.zw; gl_Position=vec4(p.x*2.0-1.0, 1.0-p.y*2.0, 0.0, 1.0); }`;
-  const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uTex; uniform float uAlpha;
-    void main(){ gl_FragColor = texture2D(uTex, vUV) * uAlpha; }`;
+  const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uTex; uniform float uAlpha; uniform float uCut;
+    void main(){ vec4 c = texture2D(uTex, vUV) * uAlpha; if (c.a < uCut) discard; gl_FragColor = c; }`;
 
   function loadImage(url) {
     return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('load ' + url)); im.src = url; });
@@ -45,14 +45,14 @@
   class Pet {
     constructor(canvas, rig) {
       this.canvas = canvas; this.rig = rig; this.P = Object.assign({}, rig.params);
-      const opt = { premultipliedAlpha: true, antialias: true, alpha: true, preserveDrawingBuffer: true };
+      const opt = { premultipliedAlpha: true, antialias: true, alpha: true, preserveDrawingBuffer: true, stencil: true };   // stencil: clipping masks (an iris shown only inside its eye white)
       const gl = this.gl = canvas.getContext('webgl2', opt) || canvas.getContext('webgl', opt);
       if (!gl) throw new Error('WebGL unavailable');
       this.gl2 = (typeof WebGL2RenderingContext !== 'undefined') && gl instanceof WebGL2RenderingContext;
       const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
       const pr = this.prog = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
       gl.useProgram(pr);
-      this.loc = { pos: gl.getAttribLocation(pr, 'aPos'), uv: gl.getAttribLocation(pr, 'aUV'), view: gl.getUniformLocation(pr, 'uView'), alpha: gl.getUniformLocation(pr, 'uAlpha') };
+      this.loc = { pos: gl.getAttribLocation(pr, 'aPos'), uv: gl.getAttribLocation(pr, 'aUV'), view: gl.getUniformLocation(pr, 'uView'), alpha: gl.getUniformLocation(pr, 'uAlpha'), cut: gl.getUniformLocation(pr, 'uCut') };
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       // bones
@@ -171,15 +171,21 @@
 
     draw() {
       const gl = this.gl, c = this.canvas, v = this.rig.view;
-      gl.viewport(0, 0, c.width, c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(this.prog); gl.uniform4f(this.loc.view, v.x, v.y, v.w, v.h);
+      gl.viewport(0, 0, c.width, c.height); gl.clearColor(0, 0, 0, 0); gl.stencilMask(0xff); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.disable(gl.STENCIL_TEST);
+      gl.useProgram(this.prog); gl.uniform1f(this.loc.cut, 0); gl.uniform4f(this.loc.view, v.x, v.y, v.w, v.h);
       gl.enableVertexAttribArray(this.loc.pos); gl.enableVertexAttribArray(this.loc.uv);
       for (const L of this.layers) {
         if (!L.visible || L.alpha <= 0.003) continue;
         gl.bindBuffer(gl.ARRAY_BUFFER, L.vbo); gl.bufferData(gl.ARRAY_BUFFER, L.pos, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(this.loc.pos, 2, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, L.ubo); gl.vertexAttribPointer(this.loc.uv, 2, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, L.ibo); gl.bindTexture(gl.TEXTURE_2D, L.tex);
-        gl.uniform1f(this.loc.alpha, L.alpha); gl.drawElements(gl.TRIANGLES, L.ni, gl.UNSIGNED_SHORT, 0);
+        gl.uniform1f(this.loc.alpha, L.alpha);
+        // clip: {id, write} marks where this layer is solid; {id} (no write) is drawn only inside that mark
+        if (L.clip && !L.clip.write) { gl.enable(gl.STENCIL_TEST); gl.stencilMask(0); gl.stencilFunc(gl.EQUAL, L.clip.id, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); }
+        gl.drawElements(gl.TRIANGLES, L.ni, gl.UNSIGNED_SHORT, 0);
+        if (L.clip && L.clip.write) { gl.enable(gl.STENCIL_TEST); gl.stencilMask(0xff); gl.stencilFunc(gl.ALWAYS, L.clip.id, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); gl.colorMask(false, false, false, false);
+          gl.uniform1f(this.loc.cut, 0.5); gl.drawElements(gl.TRIANGLES, L.ni, gl.UNSIGNED_SHORT, 0); gl.uniform1f(this.loc.cut, 0); gl.colorMask(true, true, true, true); }
+        if (L.clip) gl.disable(gl.STENCIL_TEST);
       }
     }
   }

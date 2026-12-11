@@ -5,7 +5,8 @@ import os, sys, json, shutil
 from PIL import Image
 name = sys.argv[1]; src, out = f'characters/{name}', f'web/characters/{name}'
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out + '/tex/poses')
-for f in ('rig.js', 'motions.js', 'load.js'): shutil.copy(f'{src}/{f}', f'{out}/{f}')
+for f in sorted(os.listdir(src)):                      # every script of the character (DeepSeek NB3 also has motions_base.js and face.js)
+    if f.endswith('.js'): shutil.copy(f'{src}/{f}', f'{out}/{f}')
 man = json.load(open(f'{src}/tex/manifest.json')); json.dump(man, open(f'{out}/tex/manifest.json', 'w'), indent=1)
 layers = 0
 for n, m in man.items():

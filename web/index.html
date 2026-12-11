@@ -38,7 +38,8 @@
 // Each pet: where its files are, the loader its load.js defines, and its action buttons.
 const PETS = {
   deepseek: { name: '大肥鱼', who: 'DeepSeek', dir: 'characters/deepseek/', ext: 'DEEPSEEK_EXT', loader: 'loadDeepSeek', view: 60,
-    acts: [['rice', '吃白米饭'], ['laptop', '电脑开工'], ['typing', '敲键盘'], ['think', '思考'], ['wave', '挥手'], ['stretch', '伸懒腰'], ['whale', '抱鲸鱼'], ['rest', '休息'], ['jump', '跳']] },
+    files: ['motions_base.js', 'motions.js', 'rig.js', 'face.js', 'load.js'],   // Nano Banana 3 build (2026-12-11): live face, arm layers
+    acts: [['rice', '吃白米饭'], ['phone', '看盘'], ['tea', '喝奶茶'], ['laptop', '电脑开工'], ['typing', '敲键盘'], ['think', '思考'], ['wave', '挥手'], ['stretch', '伸懒腰'], ['yawn', '打哈欠'], ['whale', '抱鲸鱼'], ['shy', '害羞'], ['peace', '比耶'], ['heart', '比心'], ['pat', '吃饱了'], ['salute', '敬礼'], ['rest', '休息'], ['jump', '跳']] },
   gpt: { name: '白龙娘', who: 'GPT', dir: 'characters/gpt/', ext: 'GPT_EXT', loader: 'loadGPT', view: 50,
     acts: [['cookie', '吃小饼干'], ['laptop', '笔记本'], ['mug', '喝一口'], ['think', '想一想'], ['wave', '挥手'], ['pout', '吃醋'], ['pillow', '白龙抱枕'], ['stretch', '伸懒腰'], ['sleep', '晚安'], ['jump', '跳']] },
   claude: { name: '花花娘', who: 'Claude', dir: 'characters/claude/', ext: 'CLAUDE_EXT', loader: 'loadClaude', view: 50,
@@ -59,14 +60,15 @@ const loadScript = src => new Promise((ok, no) => { const s = document.createEle
     for (const k in apps) { const c = apps[k].c; c.style.width = cssW + 'px'; c.style.height = cssH + 'px'; c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr); } };
   async function boot(key) {                    // one canvas per pet, loaded the first time she is picked
     const P = PETS[key]; window[P.ext] = '.webp';
-    for (const f of ['rig.js', 'motions.js', 'load.js']) await loadScript(P.dir + f);
+    for (const f of P.files || ['rig.js', 'motions.js', 'load.js']) await loadScript(P.dir + f);
     const c = document.createElement('canvas'); c.className = 'pet'; c.hidden = true; document.body.insertBefore(c, nav);
     apps[key] = { c }; size(); bindPointer(c);
-    const { pet, director } = await window[P.loader](c, P.dir);
-    return Object.assign(apps[key], { pet, director });
+    const { pet, director, face } = await window[P.loader](c, P.dir);
+    return Object.assign(apps[key], { pet, director, face });
   }
   const getApp = key => loading[key] = loading[key] || boot(key);
 
+  let taps = [], lookAt = null, lookT = 0;
   let app = null, x = innerWidth * 0.5, auto = true, idleFor = 0, nextAt = 3, walkLeft = 0, press = null, drag = null;
   const act = a => { menu.style.display = 'none'; idleFor = 0; if (!app) return; const d = app.director;
     if (a === 'walkL' || a === 'walkR') { d.stop(); d.walk(a === 'walkL' ? -1 : 1); walkLeft = 2.6; }
@@ -92,12 +94,13 @@ const loadScript = src => new Promise((ok, no) => { const s = document.createEle
   function bindPointer(c) {
     c.addEventListener('pointerdown', e => { if (e.button === 2 || !app) return; c.setPointerCapture(e.pointerId); press = { x: e.clientX, y: e.clientY, x0: x, moved: false, timer: setTimeout(() => { if (press && !press.moved) { openMenu(press.x, press.y); press = null; } }, 520) }; });
     c.addEventListener('pointermove', e => { if (!press) return; const dx = e.clientX - press.x; if (Math.abs(dx) > 5 || Math.abs(e.clientY - press.y) > 5) { press.moved = true; clearTimeout(press.timer); c.classList.add('drag'); app.director.halt(); walkLeft = 0; } if (press.moved) { const nx = press.x0 + dx; drag = { v: nx - x }; x = nx; } });
-    const up = () => { if (!press) return; clearTimeout(press.timer); c.classList.remove('drag'); if (!press.moved && !app.director.busy) act('jump'); press = null; drag = null; };
+    const up = () => { if (!press) return; clearTimeout(press.timer); c.classList.remove('drag'); if (!press.moved) { const now = performance.now(); taps = taps.filter(t => now - t < 2500).concat(now); if (taps.length >= 4 && app.director.clips.dizzy) { taps = []; act('dizzy'); } else if (!app.director.busy) act('jump'); } press = null; drag = null; };
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
     c.addEventListener('contextmenu', e => { e.preventDefault(); openMenu(e.clientX, e.clientY); });
   }
   addEventListener('pointerdown', e => { if (!menu.contains(e.target) && !(e.target.classList && e.target.classList.contains('pet'))) menu.style.display = 'none'; });
   addEventListener('resize', size);
+  addEventListener('pointermove', e => { lookAt = [e.clientX, e.clientY]; lookT = 3; });
 
   let last = performance.now();
   function frame(now) {
@@ -109,6 +112,8 @@ const loadScript = src => new Promise((ok, no) => { const s = document.createEle
           if (r < 0.55) { const mid = x + cssW / 2; const dir = mid < innerWidth * 0.25 ? 1 : mid > innerWidth * 0.75 ? -1 : (Math.random() < 0.5 ? -1 : 1); director.walk(dir); walkLeft = 1.6 + Math.random() * 2.4; }
           else { const A = PETS[cur].acts; director.play(A[Math.floor(Math.random() * A.length)][0]); } } }
       } else if (walkLeft > 0) { walkLeft -= dt; if (walkLeft <= 0) director.halt(); }
+      if (app.face) { lookT -= dt; const r = app.c.getBoundingClientRect(), fx = r.left + r.width * (490 - 60) / 900, fy = r.top + r.height * (450 + 40) / 990;
+        if (lookAt && lookT > 0) app.face.look((lookAt[0] - fx) / (r.width * 0.55), (lookAt[1] - fy) / (r.height * 0.45)); else app.face.look(null); }
       director.update(pet, dt);
       if (drag) { pet.P.lean += Math.max(-14, Math.min(14, drag.v * 1.4)); drag.v *= 0.8; }   // dragging tugs the body; hair and tail follow through
       pet.update(dt); pet.draw();

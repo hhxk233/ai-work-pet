@@ -13,7 +13,8 @@
   const base = new URL('.', document.currentScript.src);
   const PETS = {
     deepseek: { name: '大肥鱼', dir: 'characters/deepseek/', ext: 'DEEPSEEK_EXT', loader: 'loadDeepSeek', view: 60,
-      acts: [['rice', '吃白米饭'], ['laptop', '电脑开工'], ['typing', '敲键盘'], ['think', '想一想'], ['wave', '挥手'], ['stretch', '伸懒腰'], ['whale', '抱鲸鱼'], ['rest', '休息'], ['jump', '跳一下']] },
+      files: ['motions_base.js', 'motions.js', 'rig.js', 'face.js', 'load.js'],   // Nano Banana 3 build (2026-12-11)
+      acts: [['rice', '吃白米饭'], ['phone', '看盘'], ['tea', '喝奶茶'], ['laptop', '电脑开工'], ['think', '想一想'], ['wave', '挥手'], ['stretch', '伸懒腰'], ['yawn', '打哈欠'], ['whale', '抱鲸鱼'], ['shy', '害羞'], ['peace', '比耶'], ['heart', '比心'], ['pat', '吃饱了'], ['rest', '休息'], ['jump', '跳一下']] },
     gpt: { name: '白龙娘', dir: 'characters/gpt/', ext: 'GPT_EXT', loader: 'loadGPT', view: 50,
       acts: [['cookie', '吃小饼干'], ['laptop', '笔记本'], ['mug', '喝一口'], ['think', '想一想'], ['wave', '挥手'], ['pout', '吃醋'], ['pillow', '白龙抱枕'], ['stretch', '伸懒腰'], ['sleep', '晚安'], ['jump', '跳一下']] },
     claude: { name: '花花娘', dir: 'characters/claude/', ext: 'CLAUDE_EXT', loader: 'loadClaude', view: 50,
@@ -71,11 +72,11 @@
     engine = engine || (async () => { await loadScript('engine/pet-engine.js'); await loadScript('engine/director.js'); })();
     await engine;
     window[P.ext] = '.webp';
-    for (const f of ['rig.js', 'motions.js', 'load.js']) await loadScript(P.dir + f);
+    for (const f of P.files || ['rig.js', 'motions.js', 'load.js']) await loadScript(P.dir + f);
     const canvas = document.createElement('canvas'); canvas.hidden = true; stage.append(canvas);
     apps[key] = { canvas }; size();
-    const { pet, director } = await window[P.loader](canvas, new URL(P.dir, base).href);
-    return Object.assign(apps[key], { pet, director });
+    const { pet, director, face } = await window[P.loader](canvas, new URL(P.dir, base).href);
+    return Object.assign(apps[key], { pet, director, face });
   }
   const getApp = key => apps[key] && apps[key].pet ? Promise.resolve(apps[key]) : (loading[key] = loading[key] || boot(key));
 
@@ -98,12 +99,15 @@
   hit.addEventListener('contextmenu', e => { e.preventDefault(); menu.dataset.kind = 'acts'; openMenu(e.clientX, e.clientY, actsMenu()); });
   addEventListener('pointerdown', e => { if (!e.composedPath().includes(menu) && !e.composedPath().includes(dock)) menu.hidden = true; });
   addEventListener('resize', size);
+  let lookAt = null, lookT = 0; addEventListener('pointermove', e => { lookAt = [e.clientX, e.clientY]; lookT = 3; }, { passive: true });
   const frame = now => {
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; const { pet, director } = app;
     if (walkLeft > 0) { walkLeft -= dt; if (walkLeft <= 0) director.halt(); }
     else if (auto && !press && !director.busy && director.walkW === 0) { idle += dt; if (idle > next) { idle = 0; next = 7 + Math.random() * 9; const r = Math.random();
       if (r < 0.5) { const mid = x + W / 2; director.walk(mid < innerWidth * 0.3 ? 1 : mid > innerWidth * 0.8 ? -1 : (Math.random() < 0.5 ? -1 : 1)); walkLeft = 1.4 + Math.random() * 2; }
       else { const A = PETS[cur].acts; director.play(A[Math.floor(Math.random() * A.length)][0]); } } }
+    if (app.face) { lookT -= dt; const r = app.canvas.getBoundingClientRect(), fx = r.left + r.width * (490 - 60) / 900, fy = r.top + r.height * (450 + 40) / 990;   // eyes follow the pointer
+      if (lookAt && lookT > 0) app.face.look((lookAt[0] - fx) / (r.width * 0.55), (lookAt[1] - fy) / (r.height * 0.45)); else app.face.look(null); }
     director.update(pet, dt);
     if (press && press.moved) { pet.P.lean += Math.max(-14, Math.min(14, press.v * 1.4)); press.v *= 0.8; }
     pet.update(dt); pet.draw();
