@@ -240,7 +240,7 @@
           Ly['iris_' + sd].alpha = Ly['sclera_' + sd].alpha = Ly['lash_' + sd].alpha = a;
           Ly['eye_' + sd + '_closed'].alpha = es ? 0 : 1 - sstep(0.16, 0.36, P[key]);
           for (const n of EYE_SLOTS) Ly['eye_' + n + '_' + sd].alpha = es === n[0].toUpperCase() + n.slice(1) ? 1 : 0;
-          Ly['tears_' + sd].alpha = clamp(P.tears, 0, 1) * a; Ly['star_' + sd].alpha = clamp(P.star, 0, 1) * a; }
+          Ly['tears_' + sd].alpha = 0.6 * clamp(P.tears, 0, 1) * a; /* see-through: user 2026-12-11 23:28 */ Ly['star_' + sd].alpha = clamp(P.star, 0, 1) * a; }
         const bs = winner(P, 'b', ['Angry', 'Worried']);
         for (const sd of 'lr') { Ly['brow_' + sd].alpha = bs ? 0 : 1; Ly['brow_angry_' + sd].alpha = bs === 'Angry' ? 1 : 0; Ly['brow_worried_' + sd].alpha = bs === 'Worried' ? 1 : 0; }
         const ms = winner(P, 'm', ['Grin', 'Cat', 'Blep', 'Wail', 'Chew', 'A', 'I', 'U', 'E', 'O']), mk = ms ? 0 : 1;
