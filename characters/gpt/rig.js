@@ -135,7 +135,8 @@
       ...Object.fromEntries(ARMS.slice(1).map(n => ['a' + cap(n), 0])) },
     bones, springs,
     build() {
-      const X = TX(), E = X._eyes, MO = X._mouth, feat = { bind: () => one('head'), aux: () => 1, deform: domeK(TURN.feat) };
+      const X = TX(), E = X._eyes, MO = X._mouth; { const L = Math.min(E.l.roomL || 0, E.r.roomL || 0), R = Math.min(E.l.roomR || 0, E.r.roomR || 0); E.l.roomL = E.r.roomL = L; E.l.roomR = E.r.roomR = R; }   // both eyes share one gaze range: one eye never moves alone (user 2026-12-14)
+      const feat = { bind: () => one('head'), aux: () => 1, deform: domeK(TURN.feat) };
       this.layers = [
         T('hair_back', { z: 0, step: 26, bind: hairBind, aux: (x, y) => sstep(610, 505, y), deform: domeK(TURN.back) }),
         T('wing_l', { z: 0.5, step: 18, bind: wingBind(WING_L, 'wingL0') }), T('wing_r', { z: 0.6, step: 18, bind: wingBind(WING_R, 'wingR0') }),
