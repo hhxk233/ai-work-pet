@@ -121,18 +121,18 @@ def frame(t):
     a,b=TL['phone']; cy=150 if WIDE else {'x':128,'xhs':140,'short':330}[V]; z=(104 if EN else 132) if WIDE else (118 if EN else 128)
     if a<=t<b:
         group(F,PHONE if WIDE else SNACK,t,a)
-        L=('收盘前五分钟 没一个在干活',) if WIDE and not EN else ('5 minutes left. Nobody is working.',) if WIDE else ('老板不在的时候',) if not EN else ('Boss is away',)
+        L=('收盘前五分钟 没一个在干活',) if WIDE and not EN else ('5 minutes left. Nobody is working.',) if WIDE else ('用户不在的时候',) if not EN else ('User is away',)
         pop(F,T(L,z if WIDE and EN is False else 88 if WIDE else z,Y),W/2,cy,t,a+.1,b)
     a,b=TL['boss']
     if a<=t<b:
         group(F,PHONE if WIDE else SNACK,TL['phone'][1]-.01,TL['phone'][0],False)
         F=cv2.addWeighted(F,.56,np.full_like(F,(80,70,250)),.44*(1 if int((t-a)*8)%2==0 else .75),0)
-        L=('老板来了!!',) if not EN else ('BOSS IS COMING!',) if WIDE else ('BOSS IS','COMING!'); pop(F,T(L,(250 if not EN else 180) if WIDE else (170 if not EN else 175),RED,'#ffffff'),W/2,H*.42,t,a,b,1,.5,.05*math.sin((t-a)*38))
+        L=('用户来了!!',) if not EN else ('USER IS COMING!',) if WIDE else ('USER IS','COMING!'); pop(F,T(L,(250 if not EN else 180) if WIDE else (170 if not EN else 175),RED,'#ffffff'),W/2,H*.42,t,a,b,1,.5,.05*math.sin((t-a)*38))
         q=t-a; k=max(0,1-q/.6)*14; F=cv2.warpAffine(F,np.float32([[1,0,k*math.sin(q*70)],[0,1,k*math.cos(q*57)]]),(W,H),borderMode=cv2.BORDER_REPLICATE)
     a,b=TL['work']
     if a<=t<b: group(F,WORK,t,a,True,.03); pop(F,T(('大家都很努力',) if not EN else ('Such hard workers',) if WIDE else ('So hardworking',),z,WH),W/2,cy,t,a+.35,b)
     a,b=TL['snack']
-    if a<=t<b: group(F,{k:(v[0],v[1]+70) for k,v in SNACK.items()} if WIDE else PHONE,t,a,True,.03); pop(F,T(('老板走了',) if not EN else ('Boss left',),z,Y),W/2,cy,t,a+.1,b)
+    if a<=t<b: group(F,{k:(v[0],v[1]+70) for k,v in SNACK.items()} if WIDE else PHONE,t,a,True,.03); pop(F,T(('用户走了',) if not EN else ('User left',),z,Y),W/2,cy,t,a+.1,b)
     a,b=TL['end']
     if t>=a:
         q=t-a; M,o=(JOY,a) if q<1.6 else (WAVE,a+1.6) if q<5.2 else ({k:('idle',0) for k in K},a+5.2); group(F,M,t,o,q<1.7)
