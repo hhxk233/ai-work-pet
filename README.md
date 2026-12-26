@@ -14,7 +14,9 @@ python -m http.server 8000 --bind 127.0.0.1
 
 **想把她放到自己的地方**（网站、浏览器插件、电脑桌面、写代码时陪着你、直播画面、安卓手机）：看 [INTEGRATE.md](INTEGRATE.md)，里面每种放法都有一段 prompt，复制给你自己的 AI，让它帮你装。
 
-**直接放到电脑桌面**（要先装 Node.js）：`cd desktop`，`npm install`，`npm start`。右键她有菜单。
+**直接放到电脑桌面（Windows，不用装别的）**：到 [Releases](https://github.com/hhxk233/ai-work-pet/releases/latest) 下载 `AI-pets-windows-x64` 压缩包，先整个解压，再双击 `AI娘桌宠.exe`。她会出现在屏幕右下角：点她跳一下，拖她换位置，右键选动作、换桌宠、改大小、退出。程序没有买签名证书，Windows 第一次可能弹蓝色提示，点“更多信息”再点“仍要运行”；不放心就用下面的源码方式。
+
+**从源码运行**（要先装 Node.js）：`cd desktop`，`npm install`，`npm start`。
 
 **授权**：代码 MIT（[LICENSE](LICENSE)）；角色原画和贴图可以免费用，要署名、不能商用（[LICENSE-ART.md](LICENSE-ART.md)，CC BY-NC 4.0）。
 

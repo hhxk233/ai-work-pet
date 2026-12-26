@@ -9,12 +9,15 @@ const LABEL = { rice: '吃白米饭', cookie: '吃小饼干', milk: '喝牛奶',
   paws: '猫猫拳', twinkle: '捧星星', star: '扑星星', pat: '吃饱了', salute: '敬礼', rest: '休息', nap: '晚安', sleep: '晚安', dizzy: '晕了', happy: '开心', jump: '跳' };
 const SIZES = { 小: 240, 中: 330, 大: 460, 特大: 640 };
 protocol.registerSchemesAsPrivileged([{ scheme: 'pet', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
-if (!app.requestSingleInstanceLock()) app.quit();
+if (!app.requestSingleInstanceLock()) app.exit();
+// never leave the user with a dialog that cannot be closed: write the error down and stop
+process.on('uncaughtException', e => { console.error(e); app.exit(1); });
 
 let win, set = { pet: 'deepseek', h: 330 }, drag = null, last = '';
 const file = () => path.join(app.getPath('userData'), 'pet.json');
 const save = () => { try { fs.writeFileSync(file(), JSON.stringify(set)); } catch (e) { console.error('settings not saved:', e.message); } };
-const run = code => win.webContents.executeJavaScript(code).catch(e => console.error(e.message));
+const alive = () => win && !win.isDestroyed();
+const run = code => alive() && win.webContents.executeJavaScript(code).catch(e => console.error(e.message));
 const width = h => Math.round(h * 900 / 990);
 
 function place() {
@@ -50,12 +53,14 @@ app.whenReady().then(() => {
   ipcMain.on('down', () => { const c = screen.getCursorScreenPoint(), b = win.getBounds(); drag = { dx: c.x - b.x, dy: c.y - b.y }; });
   ipcMain.on('up', () => { if (!drag) return; drag = null; const b = win.getBounds(); set.x = b.x; set.y = b.y; save(); });
   ipcMain.on('menu', () => menu().catch(e => console.error(e.message)));
-  setInterval(() => { if (drag) { const c = screen.getCursorScreenPoint(); win.setBounds({ x: c.x - drag.dx, y: c.y - drag.dy, width: width(set.h), height: set.h }); } }, 16);
-  setInterval(() => {                                                     // her eyes follow the mouse anywhere on the screen
+  const timers = [setInterval(() => { if (drag && alive()) { const c = screen.getCursorScreenPoint(); win.setBounds({ x: c.x - drag.dx, y: c.y - drag.dy, width: width(set.h), height: set.h }); } }, 16), setInterval(() => {                                                     // her eyes follow the mouse anywhere on the screen
+    if (!alive()) return;
     const c = screen.getCursorScreenPoint(), b = win.getBounds(), k = v => Math.max(-1, Math.min(1, v)).toFixed(2);
     const s = `${k((c.x - b.x - b.width * .48) / (b.width * 1.4))},${k((c.y - b.y - b.height * .46) / (b.height * 1.2))}`;
     if (s !== last) { last = s; run(`window.aiPet && aiPet.look(${s})`); }
-  }, 50);
-  powerMonitor.on('lock-screen', () => win.hide()); powerMonitor.on('unlock-screen', () => win.showInactive());
+  }, 50)];
+  const stop = () => timers.forEach(clearInterval);                        // the timers outlive the window otherwise
+  app.on('before-quit', stop); win.on('closed', stop);
+  powerMonitor.on('lock-screen', () => alive() && win.hide()); powerMonitor.on('unlock-screen', () => alive() && win.showInactive());
 });
 app.on('window-all-closed', () => app.quit());
