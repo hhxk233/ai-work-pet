@@ -1,5 +1,6 @@
 """film.py <version> <out.mp4> [t,t,..  -> stills only]"""
 # fonts beside it: MaokenZhuyuanTi.ttf (Maoken Zhuyuan Ti, SIL OFL) and Poppins-Bold.ttf; clips from render_clips.py in ./t
+import sys,cv2,math,subprocess,numpy as np,cairocffi as cairo,functools,os
 from PIL import Image,ImageDraw,ImageFont
 V=sys.argv[1]; FPS=30; HY='MaokenZhuyuanTi.ttf'; PB='/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; NS='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
 if V in('yt','short'): HY=PB
