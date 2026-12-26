@@ -10,7 +10,10 @@
   const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL(src, here); s.onload = ok; s.onerror = () => no(new Error('cannot load ' + src)); document.head.append(s); });
   const apps = {};
   const boot = async key => { const P = PETS[key], dir = 'characters/' + key + '/'; window[P.ext] = '.webp'; for (const f of P.files) await script(dir + f);
-    const c = document.createElement('canvas'); c.width = 900; c.height = 990; c.hidden = true; document.body.append(c); return Object.assign({ c }, await window[P.loader](c, new URL(dir, here).href)); };
+    const c = document.createElement('canvas'); c.width = 900; c.height = 990; c.hidden = true; document.body.append(c);
+    // the graphics driver restarted or the computer woke up: build her again on a new canvas
+    c.addEventListener('webglcontextlost', () => { delete apps[key]; c.remove(); if (app && app.c === c) app = null; if (cur === key || !cur) setTimeout(() => { if (!app) api.switchTo(key).catch(e => console.error(e)); }, 500); }, { once: true });
+    return Object.assign({ c }, await window[P.loader](c, new URL(dir, here).href)); };
   const api = window.aiPet = {
     get pet() { return cur; }, get pets() { return Object.keys(PETS); },
     get acts() { return app ? Object.keys(app.director.clips) : []; }, get busy() { return !!(app && app.director.busy); },

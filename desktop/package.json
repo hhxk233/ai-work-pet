@@ -1,0 +1,9 @@
+{
+  "name": "ai-work-pet-desktop",
+  "version": "0.1.0",
+  "description": "The pets of ai-work-pet on your desktop: transparent, always on top, eyes follow the mouse",
+  "main": "main.js",
+  "scripts": { "start": "electron ." },
+  "license": "MIT",
+  "devDependencies": { "electron": "^45.0.0" }
+}
