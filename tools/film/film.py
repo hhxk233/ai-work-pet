@@ -1,8 +1,7 @@
 """film.py <version> <out.mp4> [t,t,..  -> stills only]"""
-# fonts beside it: ZCOOLQingKeHuangYou-Regular.ttf (SIL OFL) and Poppins-Bold.ttf; clips from render_clips.py in ./t
-import sys,cv2,math,subprocess,numpy as np,cairocffi as cairo,functools,os
+# fonts beside it: MaokenZhuyuanTi.ttf (Maoken Zhuyuan Ti, SIL OFL) and Poppins-Bold.ttf; clips from render_clips.py in ./t
 from PIL import Image,ImageDraw,ImageFont
-V=sys.argv[1]; FPS=30; HY='ZCOOLQingKeHuangYou-Regular.ttf'; PB='/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; NS='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
+V=sys.argv[1]; FPS=30; HY='MaokenZhuyuanTi.ttf'; PB='/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; NS='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
 if V in('yt','short'): HY=PB
 COL=dict(deepseek='#3f6fe0',gpt='#9a78d8',claude='#e0692a',gemini='#8a4fd6'); NM=dict(deepseek='DeepSeek',gpt='GPT',claude='Claude',gemini='Gemini'); INK='#2a2348'
 W,H=dict(bili=(1920,1080),yt=(1920,1080),x=(1080,1350),xhs=(1080,1440),short=(1080,1920))[V]; WIDE=W>H; EN=V in('yt','short'); BAR=74 if WIDE else 96
@@ -18,7 +17,7 @@ def desk(blurwin=False):
         c.line_to(W,H); c.close_path(); c.set_source_rgb(*col); c.fill()
     return s,c
 def rr(c,x,y,w,h,r): c.new_sub_path(); c.arc(x+w-r,y+r,r,-math.pi/2,0); c.arc(x+w-r,y+h-r,r,0,math.pi/2); c.arc(x+r,y+h-r,r,math.pi/2,math.pi); c.arc(x+r,y+r,r,math.pi,1.5*math.pi); c.close_path()
-CODE=[l.rstrip('\n') for l in open('../ai-work-pet/engine/director.js',encoding='utf8')][52:150]
+CODE=[l.rstrip('\n') for l in open('/home/claude/ai-work-pet/engine/director.js',encoding='utf8')][52:150]
 def window(c,x,y,w,h,name,first=0,z=22):
     for i in range(14): rr(c,x-i,y-i+10,w+2*i,h+2*i,18+i); c.set_source_rgba(.2,.2,.45,.012); c.fill()
     rr(c,x,y,w,h,18); c.set_source_rgb(.985,.985,1); c.fill_preserve(); c.set_source_rgb(.72,.74,.88); c.set_line_width(2); c.stroke()
@@ -105,7 +104,10 @@ S16=[ # text zh, en
 G0=26.4 if WIDE else 0; TL=dict(phone=(G0,G0+(4.0 if WIDE else 3.6)))
 B=TL['phone'][1]; TL['boss']=(B,B+1.15); TL['work']=(B+1.15,B+5.2); TL['snack']=(B+5.2,B+8.4); TL['end']=(B+8.4,B+(16.0 if WIDE else 12.6)); END=TL['end'][1]
 Y='#ffe03a'; WH='#ffffff'; RED='#ff4b4b'
-def T(lines,z,fill=WH,out=INK,tag=None,align='c',font=HY): return text(tuple(l.replace(' ','  ') if EN else l for l in lines),z,fill,out,int(z*.13),font,tag,align)
+def T(lines,z,fill=WH,out=INK,tag=None,align='c',font=HY,room=.90):
+    L=tuple(l.replace(' ','  ') if EN else l for l in lines)
+    while z>30 and max(ImageFont.truetype(font,z).getlength(l) for l in L)>(W*room if align=='c' else W*.42): z-=2      # never wider than the frame
+    return text(L,z,fill,out,int(z*(.13 if EN else .115)),font,tag,align)
 def frame(t):
     md=0 if not WIDE else 2 if t>=TL['end'][0] else 1 if 4.4<=t<G0 else 0; F=BGS[md].copy()
     if WIDE and t<G0:

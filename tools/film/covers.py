@@ -14,7 +14,7 @@ Y='#ffe03a'
 # B站: two big faces up front, two behind, short joke
 F=canvas(1920,1080,((255,196,120),(255,226,170))); rays(F,960,700,(255,208,138))
 pet(F,'gpt','pout',50,270,690,1.10); pet(F,'gemini','paws',48,1690,700,1.10); pet(F,'claude','smug',70,1235,800,1.24); pet(F,'deepseek','rice',230,690,800,1.24)
-T(F,['请了四个AI  没一个干活'],960,150,166,Y); save(F,'桌宠_B站_16x9.jpg')
+T(F,['请了四个AI 没一个干活'],960,150,158,Y); save(F,'桌宠_B站_16x9.jpg')
 # YouTube: the thing itself on a desktop, English
 f.W,f.H=1920,1080; F=f.BGS[1].copy(); f.EN=True
 for k,a,n,x,s in(('deepseek','typing',150,330,.80),('gpt','laptop',200,780,.80),('claude','laptop',200,1230,.80),('gemini','screen',60,1640,.80)): f.pet(F,k,a,n,x,1050,s)
