@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#dfe6f2"><canvas id="c" width="900" height="990"></canvas><script src="engine/pet-engine.js"></script><script src="engine/director.js"></script><script>
+(async()=>{ const k=new URLSearchParams(location.search).get('pet'), L={deepseek:'loadDeepSeek',gpt:'loadGPT',claude:'loadClaude',gemini:'loadGemini'}[k];
+ for(const f of ['motions_base.js','motions.js','rig.js','face.js','load.js']) await new Promise((o,n)=>{const s=document.createElement('script');s.src=`characters/${k}/${f}`;s.onload=o;s.onerror=n;document.head.append(s)});
+ const a=await window[L](document.getElementById('c')); window.app=a; const D=a.director;
+ window.durs=Object.fromEntries(Object.entries(D.clips).map(([n,c])=>[n,c.dur])); window.keys=Object.keys(a.face||{});
+ window.step=(dt,draw)=>{ D.update(a.pet,dt); a.pet.update(dt); if(draw) a.pet.draw(); };
+ for(let i=0;i<60;i++) step(1/30); window.ready=true; })().catch(e=>{window.err=String(e.stack||e)});
+</script>

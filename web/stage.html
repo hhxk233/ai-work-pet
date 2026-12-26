@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Pet stage</title>
+<!-- One pet on a transparent page, for embedding anywhere: iframe, OBS browser source, Electron / Tauri window, browser extension, Android WebView.
+     URL:      stage.html?pet=deepseek|gpt|claude|gemini   &act=<name>   &auto=0 (never acts by herself)   &follow=0 (eyes ignore the pointer)
+     Page API: window.aiPet  (below), same commands by postMessage: frame.contentWindow.postMessage({ aiPet: 'play', args: ['wave'] }, '*')
+     Events:   the parent window gets { aiPet: 'ready' | 'act' | 'error' | 'tap', pet, ... }
+     Needs http(s) or an app protocol: textures and JSON do not load from file://. See INTEGRATE.md. -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{position:fixed;left:50%;bottom:0;transform:translateX(-50%);height:min(100vh,110vw);width:auto;aspect-ratio:900/990;touch-action:none;cursor:pointer}</style>
+</head>
+<body>
+<script src="engine/pet-engine.js"></script><script src="engine/director.js"></script>
+<script src="stage.js"></script>
+</body></html>
