@@ -1,5 +1,7 @@
 # AI Work Pet · 大肥鱼、白龙娘、花花娘和猫娘
 
+[English](#english) · [日本語](#日本語)
+
 网页桌宠。已经做好四位：大肥鱼（DeepSeek）、白龙娘（GPT）、花花娘（Claude）和猫娘（Gemini），之后是 Grok。共用一个引擎，每个角色有自己的原画、绑定和动作。网页上可以随时切换。
 
 ## 怎么看
@@ -14,7 +16,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 **想把她放到自己的地方**（网站、浏览器插件、电脑桌面、写代码时陪着你、直播画面、安卓手机）：看 [INTEGRATE.md](INTEGRATE.md)，里面每种放法都有一段 prompt，复制给你自己的 AI，让它帮你装。
 
-**直接放到电脑桌面（Windows，不用装别的）**：到 [Releases](https://github.com/hhxk233/ai-work-pet/releases/latest) 下载 `AI-pets-windows-x64` 压缩包，先整个解压，再双击 `AI娘桌宠.exe`。她会出现在屏幕右下角：点她跳一下，拖她换位置，右键选动作、换桌宠、改大小、退出。程序没有买签名证书，Windows 第一次可能弹蓝色提示，点“更多信息”再点“仍要运行”；不放心就用下面的源码方式。
+**直接放到电脑桌面（Windows，不用装别的）**：到 [Releases](https://github.com/hhxk233/ai-work-pet/releases/latest) 下载 `AI-pets-windows-x64` 压缩包，先整个解压，再双击 `AI娘桌宠.exe`。她会出现在屏幕右下角：点她跳一下，拖她换位置，右键选动作、换桌宠、改大小、换语言（中文、日本語、English）、退出。程序没有买签名证书，Windows 第一次可能弹蓝色提示，点“更多信息”再点“仍要运行”；不放心就用下面的源码方式。
 
 **从源码运行**（要先装 Node.js）：`cd desktop`，`npm install`，`npm start`。
 
@@ -168,3 +170,23 @@ v04 和 v05 第一版都让手臂绕关节转，这套原画撑不住，关节�
 - `samples/deepseek_v05_demo.mp4`（1 分 53 秒）：大肥鱼的全部动作，由 `demo.html` 导出。
 
 配乐都是 `tools/make_bgm.py` 用程序合成的八音盒循环，没有用任何现成曲子。
+
+## English
+
+Four small desktop pets, one engine: DeepSeek the whale, GPT the white dragon, Claude the flower girl and Gemini the cat. Free and open source.
+
+**Windows, nothing to install:** open [Releases](https://github.com/hhxk233/ai-work-pet/releases/latest), download the `AI-pets-windows-x64` zip, unpack all of it, then double-click `AI娘桌宠.exe`. She sits at the bottom right of your screen. Click her and she jumps, drag her to move her, right-click for her actions, the other pets, her size and the language. The program has no paid signature, so Windows may show a blue notice the first time: choose "More info", then "Run anyway".
+
+**From source (Node.js needed):** `cd desktop`, `npm install`, `npm start`.
+
+Code: MIT. Art: free to use with credit, not for commercial use ([LICENSE-ART.md](LICENSE-ART.md), CC BY-NC 4.0).
+
+## 日本語
+
+デスクトップに住む小さなAI娘が四人。DeepSeek（クジラ）、GPT（白竜）、Claude（お花）、Gemini（猫耳）。無料、オープンソースです。
+
+**Windows版（インストール不要）：** [Releases](https://github.com/hhxk233/ai-work-pet/releases/latest) から `AI-pets-windows-x64` のzipをダウンロードし、すべて展開してから `AI娘桌宠.exe` をダブルクリック。画面の右下に出てきます。クリックでジャンプ、ドラッグで移動、右クリックでアクション、キャラの切り替え、サイズ、言語を選べます。署名のないソフトなので、初回に青い警告が出ることがあります。「詳細情報」から「実行」を押してください。
+
+**ソースから（Node.jsが必要）：** `cd desktop`、`npm install`、`npm start`。
+
+コードはMIT。絵は、クレジットを書けば無料で使えます。商用利用はできません（[LICENSE-ART.md](LICENSE-ART.md)、CC BY-NC 4.0）。

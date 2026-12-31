@@ -3,11 +3,27 @@
 const { app, BrowserWindow, Menu, ipcMain, net, powerMonitor, protocol, screen } = require('electron');
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const WEB = path.join(__dirname, '..', 'web');
-const PETS = { deepseek: 'DeepSeek 大肥鱼', gpt: 'GPT 白龙娘', claude: 'Claude 花花娘', gemini: 'Gemini 猫娘' };
-const LABEL = { rice: '吃白米饭', cookie: '吃小饼干', milk: '喝牛奶', tea: '喝茶', mug: '喝一口', phone: '看盘', laptop: '笔记本', typing: '敲键盘', screen: '看屏幕', notes: '记笔记', book: '看书', fix: '修小机器',
-  think: '想一想', wave: '挥手', stretch: '伸懒腰', yawn: '打哈欠', whale: '小鲸鱼', pillow: '白龙抱枕', shy: '害羞', cheeks: '捧脸', peace: '比耶', heart: '比心', pout: '吃醋', smug: '偷偷得意', sigh: '修不完',
-  paws: '猫猫拳', twinkle: '捧星星', star: '扑星星', pat: '吃饱了', salute: '敬礼', rest: '休息', nap: '晚安', sleep: '晚安', dizzy: '晕了', happy: '开心', jump: '跳' };
-const SIZES = { 小: 240, 中: 330, 大: 460, 特大: 640 };
+const PETS = ['deepseek', 'gpt', 'claude', 'gemini'], SIZES = [240, 330, 460, 640];
+// Menu texts. The language follows the system (anything that is not Chinese or Japanese gets English) until one is picked in the menu.
+const TEXT = {
+  zh: { name: '中文', act: '动作', swap: '换桌宠', size: '大小', boot: '开机启动', quit: '退出', auto: '跟随系统', sizes: ['小', '中', '大', '特大'],
+    pets: { deepseek: 'DeepSeek 大肥鱼', gpt: 'GPT 白龙娘', claude: 'Claude 花花娘', gemini: 'Gemini 猫娘' },
+    acts: { rice: '吃白米饭', cookie: '吃小饼干', milk: '喝牛奶', tea: '喝茶', mug: '喝一口', phone: '看盘', laptop: '笔记本', typing: '敲键盘', screen: '看屏幕', notes: '记笔记', book: '看书', fix: '修小机器',
+      think: '想一想', wave: '挥手', stretch: '伸懒腰', yawn: '打哈欠', whale: '小鲸鱼', pillow: '白龙抱枕', shy: '害羞', cheeks: '捧脸', peace: '比耶', heart: '比心', pout: '吃醋', smug: '偷偷得意', sigh: '修不完',
+      paws: '猫猫拳', twinkle: '捧星星', star: '扑星星', pat: '吃饱了', salute: '敬礼', rest: '休息', nap: '晚安', sleep: '晚安', dizzy: '晕了', happy: '开心', jump: '跳' } },
+  ja: { name: '日本語', act: 'アクション', swap: 'キャラを替える', size: 'サイズ', boot: 'PC起動時に自動で開く', quit: '終了', auto: 'システムに合わせる', sizes: ['小', '中', '大', '特大'],
+    pets: { deepseek: 'DeepSeek（クジラ）', gpt: 'GPT（白竜）', claude: 'Claude（お花）', gemini: 'Gemini（猫耳）' },
+    acts: { rice: 'ごはんを食べる', cookie: 'クッキーを食べる', milk: 'ミルクを飲む', tea: 'お茶を飲む', mug: 'ひと口飲む', phone: '株価チェック', laptop: 'ノートPC', typing: 'タイピング', screen: '画面を見る', notes: 'メモをとる', book: '本を読む', fix: '機械いじり',
+      think: '考えごと', wave: '手をふる', stretch: 'のびをする', yawn: 'あくび', whale: 'ちびクジラ', pillow: '白竜の抱き枕', shy: '照れる', cheeks: 'ほっぺに手', peace: 'ピース', heart: 'ハート', pout: 'やきもち', smug: 'こっそりドヤ顔', sigh: 'ため息',
+      paws: '猫パンチ', twinkle: '星を持つ', star: '星をつかまえる', pat: 'おなかいっぱい', salute: '敬礼', rest: 'ひと休み', nap: 'おやすみ', sleep: 'おやすみ', dizzy: '目がまわる', happy: 'ごきげん', jump: 'ジャンプ' } },
+  en: { name: 'English', act: 'Actions', swap: 'Change pet', size: 'Size', boot: 'Start with the computer', quit: 'Quit', auto: 'Same as the system', sizes: ['Small', 'Medium', 'Large', 'Extra large'],
+    pets: { deepseek: 'DeepSeek the whale', gpt: 'GPT the white dragon', claude: 'Claude the flower girl', gemini: 'Gemini the cat' },
+    acts: { rice: 'Eat rice', cookie: 'Eat a cookie', milk: 'Drink milk', tea: 'Drink tea', mug: 'Take a sip', phone: 'Check the market', laptop: 'Laptop', typing: 'Type', screen: 'Watch the screen', notes: 'Take notes', book: 'Read a book', fix: 'Fix a gadget',
+      think: 'Think', wave: 'Wave', stretch: 'Stretch', yawn: 'Yawn', whale: 'Little whale', pillow: 'Dragon pillow', shy: 'Shy', cheeks: 'Hold her cheeks', peace: 'Peace sign', heart: 'Heart', pout: 'Pout', smug: 'Quietly smug', sigh: 'Sigh',
+      paws: 'Cat punch', twinkle: 'Hold a star', star: 'Catch a star', pat: 'Full', salute: 'Salute', rest: 'Rest', nap: 'Good night', sleep: 'Good night', dizzy: 'Dizzy', happy: 'Happy', jump: 'Jump' } }
+};
+const system = () => app.getPreferredSystemLanguages?.()[0] || app.getLocale();
+const words = () => TEXT[set.lang] || TEXT[(/^(zh|ja)/i.exec(system()) || ['en'])[0].toLowerCase()];
 protocol.registerSchemesAsPrivileged([{ scheme: 'pet', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 if (!app.requestSingleInstanceLock()) app.exit();
 // never leave the user with a dialog that cannot be closed: write the error down and stop
@@ -28,18 +44,21 @@ function place() {
   win.setBounds({ x: Math.round(x), y: Math.round(y), width: w, height: set.h });
 }
 async function menu() {
-  const acts = await win.webContents.executeJavaScript('aiPet.acts');
+  const acts = await win.webContents.executeJavaScript('aiPet.acts'), t = words();
+  const resize = h => { const b = win.getBounds(); set.x = Math.round(b.x + (b.width - width(h)) / 2); set.y = b.y + b.height - h; set.h = h; save(); place(); };
+  const speak = k => { if (k) set.lang = k; else delete set.lang; save(); };
   Menu.buildFromTemplate([
-    { label: '动作', submenu: acts.map(a => ({ label: LABEL[a] || a, click: () => run(`aiPet.play(${JSON.stringify(a)})`) })) },
-    { label: '换桌宠', submenu: Object.keys(PETS).map(k => ({ label: PETS[k], type: 'radio', checked: k === set.pet, click: () => { set.pet = k; save(); run(`aiPet.switchTo('${k}')`); } })) },
-    { label: '大小', submenu: Object.keys(SIZES).map(n => ({ label: n, type: 'radio', checked: SIZES[n] === set.h, click: () => { const b = win.getBounds(); set.x = Math.round(b.x + (b.width - width(SIZES[n])) / 2); set.y = b.y + b.height - SIZES[n]; set.h = SIZES[n]; save(); place(); } })) },
-    { label: '开机启动', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, visible: process.platform !== 'linux', click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: [app.getAppPath()] }) },
-    { type: 'separator' }, { label: '退出', click: () => app.quit() }
+    { label: t.act, submenu: acts.map(a => ({ label: t.acts[a] || a, click: () => run(`aiPet.play(${JSON.stringify(a)})`) })) },
+    { label: t.swap, submenu: PETS.map(k => ({ label: t.pets[k], type: 'radio', checked: k === set.pet, click: () => { set.pet = k; save(); run(`aiPet.switchTo('${k}')`); } })) },
+    { label: t.size, submenu: SIZES.map((h, i) => ({ label: t.sizes[i], type: 'radio', checked: h === set.h, click: () => resize(h) })) },
+    { label: '语言 / 言語 / Language', submenu: [['', t.auto], ...Object.keys(TEXT).map(k => [k, TEXT[k].name])].map(([k, n]) => ({ label: n, type: 'radio', checked: k === (TEXT[set.lang] ? set.lang : ''), click: () => speak(k) })) },
+    { label: t.boot, type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, visible: process.platform !== 'linux', click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: [app.getAppPath()] }) },
+    { type: 'separator' }, { label: t.quit, click: () => app.quit() }
   ]).popup({ window: win });
 }
 app.whenReady().then(() => {
   try { Object.assign(set, JSON.parse(fs.readFileSync(file(), 'utf8'))); } catch { /* first start */ }
-  if (!PETS[set.pet]) set.pet = 'deepseek';
+  if (!PETS.includes(set.pet)) set.pet = 'deepseek';
   protocol.handle('pet', req => {
     const p = path.normalize(path.join(WEB, decodeURIComponent(new URL(req.url).pathname)));
     return p.startsWith(WEB + path.sep) ? net.fetch(pathToFileURL(p).toString()) : new Response('', { status: 404 });
